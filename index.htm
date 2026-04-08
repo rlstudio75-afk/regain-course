@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>REGAIN COURSE - Interface Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- DESIGN : SOFT UI / STRICT --- */
+        body { 
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif !important; 
+            -webkit-tap-highlight-color: transparent !important; 
+            background-color: #F1F5F9 !important; 
+            color: #0F172A !important;
+        }
+
+        .bg-white, .glass-card { 
+            background: #FFFFFF !important; 
+            border: none !important;
+            border-radius: 28px !important; 
+            box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.02) !important; 
+        }
+
+        .btn-premium {
+            background: #10B981 !important; 
+            color: #ffffff !important;
+            border-radius: 20px !important;
+            box-shadow: 0 8px 24px -8px rgba(16, 185, 129, 0.6) !important;
+            letter-spacing: 0.5px !important;
+            border: none !important;
+            transition: transform 0.2s, box-shadow 0.2s !important;
+        }
+        .btn-premium:active { 
+            transform: translateY(2px) scale(0.98) !important; 
+            box-shadow: 0 4px 10px -4px rgba(16, 185, 129, 0.6) !important; 
+        }
+
+        input, select, textarea {
+            background: #F8FAFC !important;
+            border: 2px solid transparent !important;
+            border-radius: 18px !important;
+            padding: 1.2rem !important;
+            font-weight: 500 !important;
+            color: #1E293B !important;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02) !important;
+            transition: all 0.2s ease !important;
+        }
+        input:focus, select:focus, textarea:focus {
+            background: #FFFFFF !important;
+            border-color: #10B981 !important;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15) !important;
+            outline: none !important;
+        }
+
+        #login-screen { background: #020617 !important; }
+        #login-screen h1 {
+            background: linear-gradient(135deg, #34D399 0%, #10B981 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            font-weight: 800 !important;
+        }
+
+        .animate-slide-up { animation: slideUpSoft 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) !important; }
+        @keyframes slideUpSoft { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        
+        #loader { display:none; position:fixed; inset:0; background:rgba(2, 6, 23, 0.8) !important; backdrop-filter: blur(8px) !important; z-index:1000; align-items:center; justify-content:center; flex-direction:column; }
+        .spinner { border: 4px solid rgba(255,255,255,0.1) !important; border-top: 4px solid #10b981 !important; border-radius: 50% !important; width: 50px !important; height: 50px !important; animation: spin 0.8s linear infinite !important; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        canvas { touch-action: none; background: #F8FAFC !important; border: 2px dashed #CBD5E1 !important; border-radius: 20px !important; width: 100%; height: 180px; transition: all 0.2s !important; }
+        canvas:active { border-color: #10B981 !important; background: #FFFFFF !important; }
+        .img-proof { width: 100%; border-radius: 20px !important; margin-top: 10px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important; }
+        .details-archive { display: none; }
+        .archive-card.open .details-archive { display: block; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media print {
+            body * { visibility: hidden !important; }
+            #print-zone, #print-zone * { visibility: visible !important; }
+            #print-zone { position: absolute; left: 0; top: 0; width: 100%; background: white !important; }
+        }
+
+        /* --- NOUVEAU DESIGN POUR LES TAGS --- */
+        .tag {
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #10b981;
+            padding: 0.4rem 0.8rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.1);
+        }
+        .tag-remove { cursor: pointer; color: #10b981; font-weight: 900; transition: color 0.2s; }
+        .tag-remove:hover { color: #064e3b; }
+
+        /* --- JOURNAL ACTU --- */
+        .actu-date { background: #E2E8F0; color: #475569; padding: 4px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; display: inline-block; margin-bottom: 8px; }
+        .actu-item { border-left: 3px solid #10B981; padding-left: 15px; margin-bottom: 20px; }
+
+        /* --- ADAPTATION MOBILE --- */
+        .btn-mobile-hidden { display: flex !important; }
+        @media (max-width: 767px) {
+            .btn-mobile-hidden { display: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-900 h-screen flex flex-col overflow-hidden relative">
+
+    <div id="print-zone" class="hidden print:block p-10"></div>
+
+    <button id="chat-fab" onclick="toggleChat()" class="fixed bottom-4 right-4 w-14 h-14 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-2xl z-[170] hover:scale-105 active:scale-95 transition hidden text-2xl border-4 border-white relative" style="position: fixed !important; bottom: 24px !important; right: 24px !important; top: auto !important; left: auto !important; margin: 0 !important;">
+        💬
+        <span id="chat-badge" class="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 border-2 border-white rounded-full hidden"></span>
+    </button>
+
+    <div id="loader">
+        <div class="spinner mb-4"></div>
+        <p class="font-bold text-emerald-400 text-xs tracking-[0.2em] uppercase italic">Synchronisation</p>
+    </div>
+
+    <div id="modal-livreur-login" class="fixed inset-0 z-[150] bg-slate-900/95 hidden flex flex-col p-4 overflow-y-auto">
+        <div class="bg-white rounded-[3rem] w-full max-w-sm mx-auto p-8 space-y-6 my-auto shadow-2xl text-center animate-slide-up">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                <span class="text-4xl">👋</span>
+            </div>
+            <h2 class="font-extrabold text-2xl text-slate-800">Qui es-tu ?</h2>
+            <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mb-6">Identifie-toi</p>
+            
+            <div class="space-y-4">
+                <div class="relative text-left">
+                    <p class="text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Identifiant</p>
+                    <input type="text" id="livreur-login-name" placeholder="Ton prénom..." class="w-full text-center font-black text-lg bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl" autocomplete="off">
+                    <div id="livreur-login-suggestions" class="absolute z-50 left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-slate-100 max-h-48 overflow-y-auto hidden text-left"></div>
+                </div>
+                
+                <div class="text-left">
+                    <p class="text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Code PIN</p>
+                    <input type="password" id="livreur-login-pin" placeholder="••••" maxlength="4" inputmode="numeric" pattern="[0-9]*" class="w-full text-center font-black text-2xl tracking-[0.5em] bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl">
+                </div>
+            </div>
+            
+            <button onclick="setLivreurProfile()" class="w-full btn-premium py-5 font-black uppercase tracking-widest text-sm mt-6">C'est parti !</button>
+            <button onclick="closeLivreurLogin()" class="w-full text-slate-400 font-bold text-[10px] uppercase tracking-widest mt-4">Annuler</button>
+        </div>
+    </div>
+
+    <div id="modal-validation" class="fixed inset-0 z-[150] bg-slate-900/90 hidden flex flex-col p-4 overflow-y-auto">
+        <div class="bg-white rounded-[3rem] w-full max-w-lg mx-auto p-8 space-y-6 my-auto shadow-2xl">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="font-extrabold text-2xl text-slate-800">Validation</h2>
+                    <p class="text-xs text-emerald-600 font-bold uppercase tracking-wider">Preuve de livraison</p>
+                </div>
+                <button onclick="closeModal()" class="w-12 h-12 flex items-center justify-center bg-slate-100 rounded-full text-slate-400 hover:bg-slate-200 transition">✕</button>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <p class="text-[11px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Type de remise</p>
+                    <select id="delivery-option" class="w-full">
+                        <option value="Mains propres">Mains propres</option>
+                        <option value="Boîte aux lettres">Boîte aux lettres</option>
+                        <option value="Gardien / Voisin">Gardien / Voisin</option>
+                    </select>
+                </div>
+
+                <label class="block group">
+                    <p class="text-[11px] font-black text-slate-400 uppercase mb-3 ml-1 tracking-widest">1. Preuve Photo</p>
+                    <div id="photo-preview" class="hidden w-full h-56 rounded-[2rem] bg-cover bg-center border-4 border-white shadow-xl mb-4 animate-fade-in"></div>
+                    <div class="bg-slate-50 p-6 rounded-[2rem] border-2 border-dashed border-slate-300 flex items-center justify-center gap-4 relative cursor-pointer active:scale-95 transition hover:bg-emerald-50 hover:border-emerald-200">
+                        <div class="w-10 h-10 bg-white border border-slate-200 rounded-full flex items-center justify-center shadow-sm">
+                            <div class="w-3 h-3 bg-slate-800 rounded-full"></div>
+                        </div>
+                        <span class="font-bold text-sm text-slate-600">Ouvrir l'appareil photo</span>
+                        <input type="file" accept="image/*" capture="camera" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handlePhoto(this)">
+                    </div>
+                </label>
+
+                <div>
+                    <div class="flex justify-between items-end mb-2 ml-1">
+                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest">2. Signature client</p>
+                        <button onclick="clearSignature()" class="text-[10px] font-bold text-rose-500 uppercase hover:underline">Effacer</button>
+                    </div>
+                    <canvas id="sig-canvas"></canvas>
+                </div>
+            </div>
+            
+            <button id="btn-submit-delivery" onclick="submitFinalValidation()" class="w-full btn-premium py-5 font-black uppercase text-sm tracking-widest">Confirmer la livraison</button>
+        </div>
+    </div>
+
+    <div id="modal-problem" class="fixed inset-0 z-[150] bg-slate-900/90 hidden flex flex-col p-4 overflow-y-auto">
+        <div class="bg-white rounded-[3rem] w-full max-w-lg mx-auto p-8 space-y-6 my-auto shadow-2xl">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="font-extrabold text-2xl text-slate-800">Problème</h2>
+                    <p class="text-xs text-rose-500 font-bold uppercase tracking-wider">Signaler une non-remise</p>
+                </div>
+                <button onclick="closeProblemModal()" class="w-12 h-12 flex items-center justify-center bg-slate-100 rounded-full text-slate-400 hover:bg-slate-200 transition">✕</button>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <p class="text-[11px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Cause de l'échec</p>
+                    <select id="problem-reason" class="w-full text-rose-700 bg-rose-50 border-rose-200">
+                        <option value="Client Absent (client non joignable)">Client Absent (client non joignable)</option>
+                        <option value="Adresse Introuvable / Erronée">Adresse Introuvable / Erronée</option>
+                        <option value="Colis Refusé par le client">Colis Refusé par le client</option>
+                        <option value="Colis Endommagé / Incomplet">Colis Endommagé / Incomplet</option>
+                        <option value="Autre problème">Autre problème (préciser dessous)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <p class="text-[11px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Détails du livreur</p>
+                    <textarea id="problem-details" placeholder="Expliquez la situation en détail..." class="w-full h-32 font-medium"></textarea>
+                </div>
+            </div>
+            
+            <button onclick="submitProblem()" class="w-full bg-rose-500 text-white py-5 rounded-[20px] font-black uppercase text-sm tracking-widest shadow-[0_8px_24px_-8px_rgba(244,63,94,0.6)] active:scale-95 transition">Alerter l'Admin</button>
+        </div>
+    </div>
+
+    <div id="modal-stats" class="fixed inset-0 z-[150] bg-slate-900/90 hidden flex flex-col p-4 overflow-y-auto">
+        <div class="bg-white rounded-[3rem] w-full max-w-lg mx-auto p-8 space-y-6 my-auto shadow-2xl">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="font-extrabold text-2xl text-slate-800">Stats du mois</h2>
+                    <p class="text-xs text-blue-500 font-bold uppercase tracking-wider" id="stats-month-label">Heures par livreur</p>
+                </div>
+                <button onclick="closeStatsModal()" class="w-12 h-12 flex items-center justify-center bg-slate-100 rounded-full text-slate-400 hover:bg-slate-200 transition">✕</button>
+            </div>
+            
+            <div id="stats-content" class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                </div>
+            
+            <button onclick="closeStatsModal()" class="w-full bg-slate-900 text-white py-5 rounded-[20px] font-black uppercase text-sm tracking-widest shadow-lg active:scale-95 transition">Fermer</button>
+        </div>
+    </div>
+
+    <div id="modal-chat" class="fixed bottom-[80px] right-4 z-[160] hidden flex-col w-[350px] max-w-[calc(100vw-32px)]" style="position: fixed !important; bottom: 85px !important; right: 24px !important; top: auto !important; left: auto !important;">
+        <div class="bg-white w-full rounded-[1.5rem] shadow-2xl overflow-hidden flex flex-col h-[500px] max-h-[70vh] animate-slide-up border border-slate-100">
+            <div class="bg-slate-900 px-4 py-3 flex justify-between items-center text-white">
+                <div class="flex items-center gap-2">
+                    <div class="w-2.5 h-2.5 bg-emerald-400 animate-pulse rounded-full"></div>
+                    <h2 class="font-extrabold text-base">Équipe Regain</h2>
+                </div>
+                <button onclick="closeChat()" class="text-white opacity-60 hover:opacity-100 transition text-lg p-1">✕</button>
+            </div>
+            
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50">
+            </div>
+            
+            <div class="p-3 bg-white border-t border-slate-100 flex gap-1.5 items-center">
+                <input type="text" id="chat-input" placeholder="Écrire..." class="flex-1 bg-slate-100 border-none px-3 py-2.5 rounded-xl text-sm font-medium focus:ring-1 focus:ring-emerald-500 outline-none" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()" class="bg-emerald-500 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow active:scale-95 transition text-base flex-shrink-0">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-screen" class="absolute inset-0 z-[100] flex flex-col items-center justify-center p-6 text-center">
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="absolute -top-[20%] -right-[10%] w-[70%] h-[50%] bg-emerald-500/20 blur-[120px] rounded-full"></div>
+            <div class="absolute bottom-[10%] -left-[10%] w-[60%] h-[40%] bg-blue-500/10 blur-[100px] rounded-full"></div>
+        </div>
+
+        <div class="relative z-10 mb-12 animate-fade-in text-white">
+            <div class="w-24 h-24 bg-emerald-500 rounded-[2.5rem] shadow-[0_0_40px_rgba(16,185,129,0.4)] flex items-center justify-center mx-auto mb-8 transform rotate-12 ring-8 ring-white/5">
+                <span class="text-white text-5xl font-black -rotate-12">R</span>
+            </div>
+            <h1 class="text-4xl tracking-tighter mb-2 uppercase font-black">REGAIN COURSE</h1>
+            <p class="text-emerald-400 text-xs font-bold uppercase tracking-[0.4em]">Logistique Pro</p>
+            <p class="text-slate-500 text-[10px] font-black mt-4 tracking-widest opacity-60">V.13.1.0</p>
+        </div>
+        
+        <div class="w-full max-sm:px-4 space-y-4 relative z-10 max-w-sm">
+            <button onclick="login('admin')" class="btn-mobile-hidden w-full bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 flex justify-center items-center text-white font-bold uppercase text-sm shadow-xl active:scale-95 transition">
+                Espace Admin
+            </button>
+            
+            <button onclick="login('planning')" class="btn-mobile-hidden w-full bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 flex justify-center items-center text-white font-bold uppercase text-sm shadow-xl active:scale-95 transition">
+                Planning
+            </button>
+            
+            <button onclick="login('livreur')" class="w-full bg-emerald-500 rounded-2xl p-6 flex justify-center items-center text-white font-black uppercase text-sm shadow-lg shadow-emerald-500/30 active:scale-95 transition">
+                Espace Livreur
+            </button>
+            
+            <button onclick="login('compta')" class="btn-mobile-hidden w-full bg-white/5 backdrop-blur-md border border-white/5 rounded-2xl p-6 flex justify-center items-center text-slate-300 font-bold uppercase text-sm shadow-xl active:scale-95 transition">
+                Historique & CSV
+            </button>
+
+            <button onclick="login('carnet')" class="btn-mobile-hidden w-full bg-slate-800/50 backdrop-blur-md border border-slate-700/50 rounded-2xl p-6 flex justify-center items-center text-slate-300 font-bold uppercase text-xs tracking-widest shadow-xl active:scale-95 transition">
+                📖 VOIR CARNET D'ADRESSES
+            </button>
+
+            <button onclick="login('remplir-carnet')" class="btn-mobile-hidden w-full bg-blue-600/30 backdrop-blur-md border border-blue-500/30 rounded-2xl p-6 flex justify-center items-center text-blue-200 font-bold uppercase text-xs tracking-widest shadow-xl active:scale-95 transition">
+                📝 REMPLIR CARNET D'ADRESSE
+            </button>
+
+            <button onclick="login('parametres')" class="btn-mobile-hidden w-full bg-slate-800/50 backdrop-blur-md border border-slate-700/50 rounded-2xl p-6 flex justify-center items-center text-slate-300 font-bold uppercase text-xs tracking-widest shadow-xl active:scale-95 transition">
+                ⚙️ PARAMÈTRES
+            </button>
+
+            <button onclick="login('actu')" class="btn-mobile-hidden w-full bg-indigo-600/30 backdrop-blur-md border border-indigo-500/30 rounded-2xl p-6 flex justify-center items-center text-indigo-200 font-bold uppercase text-xs tracking-widest shadow-xl active:scale-95 transition">
+                MISE À JOUR / ACTU
+            </button>
+        </div>
+    </div>
+
+    <nav id="main-nav" class="bg-white/80 backdrop-blur-md border-b border-slate-200 hidden p-5 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-slate-900 rounded-xl flex items-center justify-center shadow-md">
+                <span class="text-white font-black text-xs">R</span>
+            </div>
+            <span class="font-black text-slate-900 uppercase text-xs tracking-tighter" id="nav-title">REGAIN COURSE</span>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="refreshData()" class="bg-slate-100 text-slate-600 w-10 h-10 rounded-full flex items-center justify-center font-bold active:scale-90 transition shadow-sm">↻</button>
+            <button onclick="window.location.reload()" class="bg-rose-50 text-rose-500 w-10 h-10 rounded-full flex items-center justify-center font-bold active:scale-90 transition shadow-sm">✕</button>
+        </div>
+    </nav>
+
+    <main class="flex-grow overflow-y-auto p-4 hidden" id="app-content">
+        
+        <section id="view-admin" class="hidden space-y-6 max-w-4xl mx-auto pb-10">
+            <div class="glass-card p-8 space-y-8 relative">
+                
+                <button id="btn-cancel-edit" onclick="cancelEditMode()" class="hidden absolute top-4 right-4 bg-rose-50 text-rose-500 font-bold text-[10px] px-3 py-2 rounded-lg uppercase tracking-widest border border-rose-100 hover:bg-rose-100 transition">Annuler Modification</button>
+                
+                <h2 id="admin-title" class="text-2xl font-black text-slate-800 uppercase tracking-widest border-b pb-4">Nouvelle Course</h2>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-black text-slate-400 uppercase ml-2">Date de course</p>
+                        <input type="date" id="day" class="w-full">
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-black text-slate-400 uppercase ml-2">Heure prévue</p>
+                        <input type="time" id="hour" class="w-full">
+                    </div>
+                </div>
+
+               <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-4 bg-blue-50 border border-blue-100 p-6 rounded-3xl">
+                        <p class="text-xs font-black text-blue-800 uppercase tracking-[0.2em] ml-2">Expéditeur / Départ</p>
+                        
+                        <div class="relative">
+                            <input type="text" id="env_societe" placeholder="Société" class="w-full font-bold" autocomplete="off">
+                            <div id="env_societe_suggestions" class="absolute z-50 left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-slate-100 max-h-48 overflow-y-auto hidden text-left"></div>
+                        </div>
+                        
+                        <div class="relative">
+                            <input type="text" id="env_prenom" placeholder="Prénom" class="w-full" autocomplete="off">
+                            <div id="env_prenom_suggestions" class="absolute z-50 left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-slate-100 max-h-48 overflow-y-auto hidden text-left"></div>
+                        </div>
+
+                        <input type="email" id="env_mail" placeholder="Email" class="w-full">
+                        <input type="tel" id="env_tel" placeholder="Téléphone" class="w-full">
+                        
+                        <div class="relative">
+                            <input type="text" id="env_adresse" placeholder="Adresse" class="w-full">
+                            <div id="env_suggestions" class="absolute z-50 left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-slate-100 max-h-48 overflow-y-auto hidden"></div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input type="text" id="env_cp" placeholder="CP" class="w-1/3">
+                            <input type="text" id="env_ville" placeholder="Ville" class="w-2/3">
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 bg-emerald-50 border border-emerald-100 p-6 rounded-3xl">
+                        <p class="text-xs font-black text-emerald-800 uppercase tracking-[0.2em] ml-2">Destinataire / Arrivée</p>
+                        
+                        <div class="relative">
+                            <input type="text" id="cli_societe" placeholder="Société Client" class="w-full font-bold" autocomplete="off">
+                            <div id="cli_societe_suggestions" class="absolute z-50 left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-slate-100 max-h-48 overflow-y-auto hidden text-left"></div>
+                        </div>
+                        
+                        <div class="relative">
+                            <input type="text" id="cli_prenom" placeholder="Prénom Client" class="w-full" autocomplete="off">
+                            <div id="cli_prenom_suggestions" class="absolute z-50 left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-slate-100 max-h-48 overflow-y-auto hidden text-left"></div>
+                        </div>
+
+                        <input type="email" id="cli_mail" placeholder="Email Client" class="w-full">
+                        <input type="tel" id="cli_tel" placeholder="Téléphone Client" class="w-full">
+                        
+                        <div class="relative">
+                            <input type="text" id="cli_adresse" placeholder="Adresse de livraison Client" class="w-full font-bold">
+                            <div id="cli_suggestions" class="absolute z-50 left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-slate-100 max-h-48 overflow-y-auto hidden"></div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input type="text" id="cli_cp" placeholder="CP Client" class="w-1/3">
+                            <input type="text" id="cli_ville" placeholder="Ville Client" class="w-2/3">
+                        </div>
+                        <input type="text" id="cli_digicode" placeholder="Digicode / Étages / Bat" class="w-full text-slate-800 font-bold bg-white">
+                    </div>
+                </div>
+
+                <div class="space-y-4 border-t border-slate-100 pt-6">
+                    <p class="text-xs font-black text-slate-600 uppercase tracking-[0.2em] ml-2">Informations Course</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="details" placeholder="Objet (ex: 4 Cartons)" class="w-full font-bold">
+                        
+                        <div class="w-full relative">
+                            <input type="hidden" id="coursier" value="">
+                            <input type="text" id="coursier-search" placeholder="Ajouter un livreur (nom + Entrée)..." class="w-full font-bold bg-white border border-slate-200">
+                            
+                            <div id="coursier-suggestions" class="absolute z-50 left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-slate-100 max-h-48 overflow-y-auto hidden">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="coursier-tags" class="flex flex-wrap gap-2 mt-2 empty:hidden"></div>
+                    <textarea id="notes" placeholder="Notes (Visibles seulement par le livreur...)" class="w-full h-24 font-medium mt-4"></textarea>
+                </div>
+                
+                <input type="hidden" id="edit-course-id" value="">
+                <button id="btn-admin-send" onclick="sendToSheets()" class="w-full btn-premium py-5 font-black uppercase tracking-widest text-xs mt-4">Programmer la course</button>
+                <button id="btn-admin-edit" onclick="saveModification()" class="hidden w-full bg-amber-500 text-white rounded-[20px] py-5 font-black uppercase tracking-widest text-xs mt-4 shadow-[0_8px_24px_-8px_rgba(245,158,11,0.6)] active:scale-95 transition">Enregistrer les modifications</button>
+            </div>
+            
+            <div id="admin-list" class="space-y-4 mt-8"></div>
+        </section>
+
+        <section id="view-remplir-carnet" class="hidden space-y-6 max-w-2xl mx-auto pb-10">
+            <div class="glass-card p-8 space-y-6 relative">
+                <button id="btn-cancel-carnet-edit" onclick="cancelCarnetEdit()" class="hidden absolute top-4 right-4 bg-rose-50 text-rose-500 font-bold text-[10px] px-3 py-2 rounded-lg uppercase tracking-widest border border-rose-100 hover:bg-rose-100 transition">Annuler Modification</button>
+                
+                <h2 id="carnet-form-title" class="text-2xl font-black text-slate-800 uppercase tracking-widest border-b pb-4">Nouveau Contact</h2>
+
+                <div>
+                    <p class="text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Type de contact</p>
+                    <select id="carnet_type" class="w-full bg-blue-50 border-blue-100 text-blue-800">
+                        <option value="Expéditeur">Expéditeur</option>
+                        <option value="Destinataire">Destinataire</option>
+                    </select>
+                </div>
+
+                <div class="space-y-4 bg-slate-50 border border-slate-100 p-6 rounded-3xl">
+                    <input type="text" id="carnet_societe" placeholder="Société" class="w-full font-bold">
+                    <input type="text" id="carnet_prenom" placeholder="Prénom" class="w-full">
+                    <input type="email" id="carnet_mail" placeholder="Email" class="w-full">
+                    <input type="tel" id="carnet_tel" placeholder="Téléphone" class="w-full">
+                    
+                    <div class="relative">
+                        <input type="text" id="carnet_adresse" placeholder="Adresse" class="w-full">
+                        <div id="carnet_adresse_suggestions" class="absolute z-50 left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-slate-100 max-h-48 overflow-y-auto hidden"></div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="text" id="carnet_cp" placeholder="CP" class="w-1/3">
+                        <input type="text" id="carnet_ville" placeholder="Ville" class="w-2/3">
+                    </div>
+                    <input type="text" id="carnet_digicode" placeholder="Digicode / Étages / Bat" class="w-full text-slate-800 font-bold bg-white">
+                </div>
+
+                <input type="hidden" id="edit-carnet-id" value="">
+                <button onclick="saveCarnet()" class="w-full btn-premium py-5 font-black uppercase tracking-widest text-xs mt-4">Enregistrer le contact</button>
+            </div>
+        </section>
+
+        <section id="view-carnet" class="hidden space-y-6 max-w-5xl mx-auto pb-10">
+            <div class="glass-card p-8 animate-slide-up">
+                <h2 class="text-2xl font-black text-slate-800 uppercase tracking-widest mb-6 border-b pb-4">📖 Carnet d'adresses</h2>
+                <div id="carnet-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    </div>
+            </div>
+        </section>
+
+        <section id="view-planning" class="hidden space-y-6 max-w-4xl mx-auto pb-10">
+            <div class="glass-card p-8 space-y-4">
+                <h2 class="text-xl font-black text-slate-800 uppercase tracking-widest text-center mb-6">Planning de la semaine</h2>
+                <div id="planning-list" class="space-y-6">
+                    </div>
+            </div>
+        </section>
+
+        <section id="view-livreur" class="hidden space-y-6 pb-24 max-w-lg mx-auto">
+            
+            <div class="glass-card p-5 mb-2 flex justify-between items-center">
+                <div>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Profil Actif</p>
+                    <p id="current-livreur-name" class="text-xl font-black text-emerald-600">...</p>
+                </div>
+                <button onclick="logoutLivreur()" class="bg-slate-100 text-slate-600 px-4 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition">Changer</button>
+            </div>
+            
+            <select id="filter-livreur-select" class="hidden" onchange="renderLivreur()">
+                <option value="ALL">Toutes les courses</option>
+            </select>
+            
+            <div id="livreur-list" class="space-y-8"></div>
+        </section>
+
+        <section id="view-compta" class="hidden space-y-4 max-w-4xl mx-auto">
+            <div class="glass-card p-5 flex gap-3 mb-6">
+                <button onclick="exportToExcel()" class="flex-grow bg-slate-900 text-white font-black py-4 rounded-xl uppercase text-[10px] tracking-widest active:scale-95 transition shadow-sm">Exporter CSV Complet</button>
+                <button onclick="showMonthlyStats()" class="flex-grow bg-blue-500 text-white font-black py-4 rounded-xl uppercase text-[10px] tracking-widest active:scale-95 transition shadow-sm">Stats du mois</button>
+            </div>
+            <div id="compta-list" class="space-y-4"></div>
+        </section>
+
+        <section id="view-parametres" class="hidden space-y-6 max-w-4xl mx-auto pb-10">
+            <div class="glass-card p-8 animate-slide-up">
+                <div class="flex justify-between items-center mb-8 border-b pb-4">
+                    <h2 class="text-2xl font-black text-slate-800 uppercase tracking-widest">⚙️ Mots de passe Livreurs</h2>
+                    <button onclick="savePasswords()" class="btn-premium px-6 py-3 font-black uppercase text-xs tracking-widest">Sauvegarder</button>
+                </div>
+                <p class="text-xs text-slate-500 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <b>Note :</b> Enregistre les mots de passe de tous les coursiers. Ces codes seront demandés pour accéder à l'Espace Livreur.
+                </p>
+                <div id="parametres-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    </div>
+            </div>
+        </section>
+
+        <section id="view-actu" class="hidden space-y-6 max-w-2xl mx-auto pb-10">
+            <div class="glass-card p-8 animate-slide-up">
+                <h2 class="text-2xl font-black text-slate-800 uppercase tracking-widest mb-8 border-b pb-4">Journal des Actus</h2>
+                
+                <div class="actu-item">
+                    <span class="actu-date">Aujourd'hui</span>
+                    <h3 class="font-black text-slate-800 text-sm uppercase">Version 13.1.0 - Édition de Course & Carnet</h3>
+                    <ul class="text-xs text-slate-600 mt-2 space-y-2 font-medium">
+                        <li>✅ <b>Planning :</b> Ajout d'un bouton "Modifier" pour chaque course.</li>
+                        <li>✅ <b>Carnet d'adresses :</b> Création et édition d'un vrai carnet d'adresses enregistré en base de données.</li>
+                        <li>✅ <b>Autocomplétion Admin :</b> Le formulaire de course suggère intelligemment les contacts enregistrés dans le carnet !</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzbhbIjOpU2gaFcfYoVeYNEtoAKiTjqtNkcI1X0OQmQGbtZ6eZOUmnjdm762Kzo6YoK7Q/exec";
+        
+        let db = [];
+        let db_carnet = []; 
+        let activeRole = '';
+        let currentMissionId = null;
+        let base64Photo = "";
+
+        // --- GESTION DES LIVREURS ---
+        let listeLivreursBase = ["Ronald", "Eric L", "Alpha", "Lakhdar", "Suong-mai", "Steve", "Zahir", "Tristan", "Jean", "Juliette", "Sergio", "Laurent", "Yann", "Anne", "Guillaume", "Ivan", "Marouane", "Guy Olivier", "Nicolas", "Paulin", "Reda", "Benoit", "Romuald", "Vincent", "Arnaud", "David C", "Ben", "Joel", "Abdoulaye", "Luis", "Karim", "Tahar"];
+        
+        let livreursPasswords = JSON.parse(localStorage.getItem('regain_passwords')) || {
+            "Ronald": "1234", "Eric L": "1234", "Alpha": "1234", "Lakhdar": "1234", "Suong-mai": "1234", 
+            "Steve": "1234", "Zahir": "1234", "Tristan": "1234", "Jean": "1234", "Juliette": "1234", 
+            "Sergio": "1234", "Laurent": "1234", "Yann": "1234", "Anne": "1234", "Guillaume": "1234", 
+            "Ivan": "1234", "Marouane": "1234", "Guy Olivier": "1234", "Nicolas": "1234", "Paulin": "1234", 
+            "Reda": "1234", "Benoit": "1234", "Romuald": "1234", "Vincent": "1234", "Arnaud": "1234", 
+            "David C": "1234", "Ben": "1234", "Joel": "1234", "Abdoulaye": "1234", "Luis": "1234", 
+            "Karim": "1234", "Tahar": "1234"
+        };
+        
+        let livreursSelectionnes = [];
+
+        function updateLivreursField() {
+            document.getElementById('coursier').value = livreursSelectionnes.join(" / ");
+        }
+
+        function renderTags() {
+            const container = document.getElementById('coursier-tags');
+            container.innerHTML = '';
+            livreursSelectionnes.forEach(nom => {
+                const tag = document.createElement('div');
+                tag.className = 'tag animate-fade-in';
+                tag.innerHTML = `
+                    ${nom}
+                    <span class="tag-remove" onclick="removeLivreur('${nom}')">✕</span>
+                `;
+                container.appendChild(tag);
+            });
+            updateLivreursField();
+        }
+
+        function addLivreur(nom) {
+            if (!livreursSelectionnes.includes(nom)) {
+                livreursSelectionnes.push(nom);
+                renderTags();
+            }
+            document.getElementById('coursier-search').value = '';
+            document.getElementById('coursier-suggestions').classList.add('hidden');
+        }
+
+        window.removeLivreur = function(nom) {
+            livreursSelectionnes = livreursSelectionnes.filter(n => n !== nom);
+            renderTags();
+        };
+
+        function setupLivreurAutocomplete() {
+            const input = document.getElementById('coursier-search');
+            const suggestDiv = document.getElementById('coursier-suggestions');
+
+            input.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                suggestDiv.innerHTML = '';
+                
+                if (query.length < 1) {
+                    suggestDiv.classList.add('hidden');
+                    return;
+                }
+
+                const resultats = listeLivreursBase.filter(nom => 
+                    nom.toLowerCase().includes(query) && !livreursSelectionnes.includes(nom)
+                );
+
+                if (resultats.length > 0) {
+                    resultats.forEach(nom => {
+                        const item = document.createElement('div');
+                        item.className = 'p-3 border-b border-slate-50 cursor-pointer hover:bg-emerald-50 text-sm font-bold text-slate-700 transition text-center';
+                        item.textContent = nom;
+                        
+                        item.onclick = () => { addLivreur(nom); };
+                        suggestDiv.appendChild(item);
+                    });
+                    suggestDiv.classList.remove('hidden');
+                } else {
+                    suggestDiv.classList.add('hidden');
+                }
+            });
+
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); 
+                    const query = this.value.trim();
+                    if (query) {
+                        const firstSuggest = suggestDiv.querySelector('div');
+                        if (firstSuggest && !suggestDiv.classList.contains('hidden')) {
+                            firstSuggest.click();
+                        } else {
+                            const nomPropre = query.charAt(0).toUpperCase() + query.slice(1);
+                            addLivreur(nomPropre);
+                        }
+                    }
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if(e.target !== input && e.target !== suggestDiv) {
+                    suggestDiv.classList.add('hidden');
+                }
+            });
+        }
+        
+        function setupLivreurLoginAutocomplete() {
+            const input = document.getElementById('livreur-login-name');
+            const suggestDiv = document.getElementById('livreur-login-suggestions');
+
+            input.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                suggestDiv.innerHTML = '';
+                
+                if (query.length < 1) {
+                    suggestDiv.classList.add('hidden');
+                    return;
+                }
+
+                const resultats = listeLivreursBase.filter(nom => nom.toLowerCase().includes(query));
+
+                if (resultats.length > 0) {
+                    resultats.forEach(nom => {
+                        const item = document.createElement('div');
+                        item.className = 'p-3 border-b border-slate-50 cursor-pointer hover:bg-emerald-50 text-sm font-bold text-slate-700 transition text-center';
+                        item.textContent = nom;
+                        item.onclick = () => { 
+                            input.value = nom; 
+                            suggestDiv.classList.add('hidden');
+                            document.getElementById('livreur-login-pin').focus();
+                        };
+                        suggestDiv.appendChild(item);
+                    });
+                    suggestDiv.classList.remove('hidden');
+                } else {
+                    suggestDiv.classList.add('hidden');
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if(e.target !== input && e.target !== suggestDiv) {
+                    suggestDiv.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- CARNET D'ADRESSES INTELLIGENT ---
+        function setupHistoryAutocompletes() {
+            setupEntityAutocomplete('cli', 'Destinataire'); 
+            setupEntityAutocomplete('env', 'Expéditeur'); 
+        }
+
+        function setupEntityAutocomplete(prefix, typeFiltre) {
+            const prenomInput = document.getElementById(prefix + '_prenom');
+            const societeInput = document.getElementById(prefix + '_societe');
+            const prenomSuggest = document.getElementById(prefix + '_prenom_suggestions');
+            const societeSuggest = document.getElementById(prefix + '_societe_suggestions');
+
+            function getEntities() {
+                if (!db_carnet) return [];
+                return db_carnet.filter(c => !c.type || c.type.toLowerCase().includes(typeFiltre.toLowerCase()));
+            }
+
+            function fillEntity(c) {
+                if(prenomInput) prenomInput.value = c.prenom || '';
+                if(societeInput) societeInput.value = c.societe || '';
+                const mail = document.getElementById(prefix + '_mail'); if(mail) mail.value = c.mail || '';
+                const tel = document.getElementById(prefix + '_tel'); if(tel) tel.value = c.tel || '';
+                const adresse = document.getElementById(prefix + '_adresse'); if(adresse) adresse.value = c.adresse || '';
+                const cp = document.getElementById(prefix + '_cp'); if(cp) cp.value = c.cp || '';
+                const ville = document.getElementById(prefix + '_ville'); if(ville) ville.value = c.ville || '';
+                if (prefix === 'cli') {
+                    const digicode = document.getElementById('cli_digicode'); if(digicode) digicode.value = c.digicode || '';
+                }
+
+                if(prenomSuggest) prenomSuggest.classList.add('hidden');
+                if(societeSuggest) societeSuggest.classList.add('hidden');
+            }
+
+            function attachAutocomplete(inputEl, suggestEl) {
+                if(!inputEl || !suggestEl) return;
+                
+                inputEl.addEventListener('input', function() {
+                    const query = this.value.toLowerCase().trim();
+                    suggestEl.innerHTML = '';
+                    if (query.length < 2) {
+                        suggestEl.classList.add('hidden');
+                        return;
+                    }
+
+                    const entities = getEntities();
+                    const results = entities.filter(c => 
+                        (c.prenom || '').toLowerCase().includes(query) || (c.societe || '').toLowerCase().includes(query)
+                    ).slice(0, 5);
+
+                    if (results.length > 0) {
+                        results.forEach(c => {
+                            const item = document.createElement('div');
+                            item.className = 'p-3 border-b border-slate-50 cursor-pointer hover:bg-emerald-50 text-xs transition text-left';
+                            item.innerHTML = `<span class="font-bold text-slate-800">${c.prenom || ''} ${c.societe || ''}</span><br><span class="text-[10px] text-slate-500">${c.adresse || ''}, ${c.cp || ''} ${c.ville || ''}</span>`;
+                            item.onclick = () => fillEntity(c);
+                            suggestEl.appendChild(item);
+                        });
+                        suggestEl.classList.remove('hidden');
+                    } else {
+                        suggestEl.classList.add('hidden');
+                    }
+                });
+
+                document.addEventListener('click', (e) => {
+                    if(e.target !== inputEl && e.target !== suggestEl) {
+                        suggestEl.classList.add('hidden');
+                    }
+                });
+            }
+
+            attachAutocomplete(prenomInput, prenomSuggest);
+            attachAutocomplete(societeInput, societeSuggest);
+        }
+
+        const canvas = document.getElementById('sig-canvas');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+
+        function resizeCanvas() { canvas.width = canvas.parentElement.offsetWidth; canvas.height = 180; }
+        function getMousePos(e) { const r = canvas.getBoundingClientRect(); const x = (e.clientX || (e.touches && e.touches[0].clientX)); const y = (e.clientY || (e.touches && e.touches[0].clientY)); return { x: x - r.left, y: y - r.top }; }
+        function startDraw(e) { drawing = true; ctx.beginPath(); const p = getMousePos(e); ctx.moveTo(p.x, p.y); }
+        function draw(e) { if(!drawing) return; const p = getMousePos(e); ctx.lineTo(p.x, p.y); ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a'; ctx.stroke(); }
+        canvas.addEventListener('mousedown', startDraw); canvas.addEventListener('mousemove', draw); canvas.addEventListener('mouseup', () => drawing = false);
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e); }); canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }); canvas.addEventListener('touchend', () => drawing = false);
+        function clearSignature() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        function handlePhoto(input) {
+            const file = input.files[0]; if(!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const cvs = document.createElement('canvas'); let w = img.width, h = img.height, max = 800;
+                    if(w > h) { if(w > max){ h *= max/w; w = max; } } else { if(h > max){ w *= max/h; h = max; } }
+                    cvs.width = w; cvs.height = h;
+                    cvs.getContext('2d').drawImage(img, 0, 0, w, h);
+                    base64Photo = cvs.toDataURL('image/jpeg', 0.7);
+                    document.getElementById('photo-preview').style.backgroundImage = `url(${base64Photo})`;
+                    document.getElementById('photo-preview').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openLivreurLogin() {
+            document.getElementById('livreur-login-name').value = '';
+            document.getElementById('livreur-login-pin').value = '';
+            document.getElementById('modal-livreur-login').classList.remove('hidden');
+        }
+
+        function closeLivreurLogin() {
+            document.getElementById('modal-livreur-login').classList.add('hidden');
+        }
+
+        async function setLivreurProfile() {
+            const nom = document.getElementById('livreur-login-name').value.trim();
+            const pin = document.getElementById('livreur-login-pin').value.trim();
+            
+            const validName = listeLivreursBase.find(n => n.toLowerCase() === nom.toLowerCase());
+            
+            if (!validName) {
+                alert("Identifiant introuvable. Sélectionne ton prénom dans la liste.");
+                return;
+            }
+
+            const expectedPin = livreursPasswords[validName] || "1234";
+            
+            if (pin !== expectedPin) {
+                alert("Code PIN incorrect.");
+                return;
+            }
+
+            localStorage.setItem('regain_livreur', validName);
+            closeLivreurLogin();
+            await login('livreur', true);
+        }
+
+        function logoutLivreur() {
+            localStorage.removeItem('regain_livreur');
+            document.getElementById('app-content').classList.add('hidden');
+            document.getElementById('main-nav').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            activeRole = '';
+        }
+
+        async function login(role, forceBypass = false) {
+            
+            // Verrou de sécurité Administrateur (Uniquement pour compta et paramètres)
+            if (role === 'parametres' || role === 'compta') {
+                const password = prompt("Mot de passe Administrateur :");
+                if (password !== "1234") {
+                    alert("Accès refusé.");
+                    return; 
+                }
+            }
+
+            if (role === 'livreur' && !forceBypass) {
+                const savedLivreur = localStorage.getItem('regain_livreur');
+                if (!savedLivreur) {
+                    openLivreurLogin();
+                    return;
+                }
+            }
+
+            activeRole = role;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-nav').classList.remove('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`view-${role}`).classList.remove('hidden');
+            
+            if (role === 'actu') document.getElementById('nav-title').innerText = "ACTU / MISE À JOUR";
+            else if (role === 'parametres') document.getElementById('nav-title').innerText = "PARAMÈTRES";
+            else if (role === 'carnet') document.getElementById('nav-title').innerText = "CARNET D'ADRESSES";
+            else if (role === 'remplir-carnet') document.getElementById('nav-title').innerText = "ÉDITION CARNET";
+            else document.getElementById('nav-title').innerText = "REGAIN COURSE";
+
+            if(role === 'livreur') setTimeout(resizeCanvas, 100);
+            if(role === 'parametres') renderParametres();
+            else await refreshData();
+        }
+
+        async function refreshData() {
+            document.getElementById('loader').style.display = 'flex';
+            try { 
+                const response = await fetch(SCRIPT_URL + "?t=" + Date.now()); 
+                const json = await response.json(); 
+                
+                if (json.courses) {
+                    db = json.courses;
+                    db_carnet = json.carnet || []; 
+
+                    if (json.livreurs && json.livreurs.length > 0) {
+                        listeLivreursBase = json.livreurs.map(l => l.nom);
+                        livreursPasswords = {};
+                        json.livreurs.forEach(l => { livreursPasswords[l.nom] = String(l.pin); });
+                        localStorage.setItem('regain_passwords', JSON.stringify(livreursPasswords));
+                    }
+                } else {
+                    db = json; 
+                }
+                renderUI(); 
+            } catch (e) { console.error(e); }
+            document.getElementById('loader').style.display = 'none';
+        }
+
+        function renderUI() {
+            if(activeRole === 'admin') renderAdminList();
+            if(activeRole === 'planning') renderPlanning();
+            if(activeRole === 'livreur') renderLivreur();
+            if(activeRole === 'compta') renderCompta();
+            if(activeRole === 'carnet') renderCarnet();
+        }
+
+        // --- RENDU DU CARNET D'ADRESSES ET ÉDITION ---
+        function renderCarnet() {
+            const list = document.getElementById('carnet-list');
+            if(!list) return;
+            list.innerHTML = '';
+            
+            if(!db_carnet || db_carnet.length === 0) {
+                list.innerHTML = `<p class="text-center text-slate-500 font-bold text-sm col-span-full mt-8">Aucun contact trouvé. (Pensez bien à faire un "Nouveau déploiement" sur Google Script si vous venez de changer le code !)</p>`;
+                return;
+            }
+            
+            // Tri robuste
+            let entities = [...db_carnet].sort((a, b) => {
+                let nomA = String(a.societe || a.prenom || '').toLowerCase();
+                let nomB = String(b.societe || b.prenom || '').toLowerCase();
+                return nomA.localeCompare(nomB);
+            });
+            
+            entities.forEach(c => {
+                const item = document.createElement('div');
+                item.className = "bg-slate-50 border border-slate-100 p-5 rounded-2xl shadow-sm hover:shadow-md transition relative";
+                
+                let typeColor = (c.type === "Expéditeur" || c.type === "Expediteur") ? "text-blue-600 bg-blue-100" : "text-emerald-600 bg-emerald-100";
+                
+                item.innerHTML = `
+                    <div class="absolute top-4 right-4">
+                        <button onclick="editCarnet('${c.id}')" class="bg-amber-50 text-amber-600 font-bold text-[10px] px-3 py-1.5 rounded-lg uppercase tracking-widest border border-amber-200 hover:bg-amber-100 transition shadow-sm">Modifier</button>
+                    </div>
+                    <span class="inline-block ${typeColor} text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-widest mb-2">${c.type || 'Contact'}</span>
+                    <h3 class="font-black text-slate-800 text-lg uppercase truncate mb-1 pr-16">${c.societe || c.prenom || 'Sans nom'}</h3>
+                    ${c.societe && c.prenom ? `<p class="text-xs font-bold text-slate-500 mb-2">${c.prenom}</p>` : ''}
+                    <div class="text-xs font-medium text-slate-600 space-y-1.5 mt-3 border-t border-slate-200 pt-3">
+                        <p class="truncate">📍 ${c.adresse || 'N/A'}</p>
+                        <p class="ml-4 font-bold text-slate-700">${c.cp || ''} ${c.ville || ''}</p>
+                        ${c.tel ? `<p class="mt-2 text-blue-600 font-bold">📞 <a href="tel:${formatTel(c.tel)}" class="hover:underline">${formatTel(c.tel)}</a></p>` : ''}
+                        ${c.mail ? `<p class="text-emerald-600">✉️ <a href="mailto:${c.mail}" class="hover:underline">${c.mail}</a></p>` : ''}
+                        ${c.digicode ? `<p class="text-amber-600 font-bold mt-1 bg-amber-50 inline-block px-2 py-1 rounded-md border border-amber-100">🔑 Digi/Notes: ${c.digicode}</p>` : ''}
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function editCarnet(id) {
+            const c = db_carnet.find(x => String(x.id) === String(id));
+            if(!c) return;
+
+            document.getElementById('edit-carnet-id').value = c.id;
+            document.getElementById('carnet_type').value = c.type || 'Destinataire';
+            document.getElementById('carnet_societe').value = c.societe || '';
+            document.getElementById('carnet_prenom').value = c.prenom || '';
+            document.getElementById('carnet_mail').value = c.mail || '';
+            document.getElementById('carnet_tel').value = c.tel || '';
+            document.getElementById('carnet_adresse').value = c.adresse || '';
+            document.getElementById('carnet_cp').value = c.cp || '';
+            document.getElementById('carnet_ville').value = c.ville || '';
+            document.getElementById('carnet_digicode').value = c.digicode || '';
+
+            document.getElementById('carnet-form-title').innerText = "Modifier le Contact";
+            document.getElementById('carnet-form-title').classList.add('text-amber-500');
+            document.getElementById('btn-cancel-carnet-edit').classList.remove('hidden');
+
+            login('remplir-carnet', true);
+        }
+
+        function cancelCarnetEdit() {
+            document.getElementById('edit-carnet-id').value = '';
+            document.getElementById('carnet_type').value = 'Expéditeur';
+            document.getElementById('carnet_societe').value = '';
+            document.getElementById('carnet_prenom').value = '';
+            document.getElementById('carnet_mail').value = '';
+            document.getElementById('carnet_tel').value = '';
+            document.getElementById('carnet_adresse').value = '';
+            document.getElementById('carnet_cp').value = '';
+            document.getElementById('carnet_ville').value = '';
+            document.getElementById('carnet_digicode').value = '';
+
+            document.getElementById('carnet-form-title').innerText = "Nouveau Contact";
+            document.getElementById('carnet-form-title').classList.remove('text-amber-500');
+            document.getElementById('btn-cancel-carnet-edit').classList.add('hidden');
+        }
+
+        async function saveCarnet() {
+            const getVal = (id) => document.getElementById(id).value;
+            const editId = getVal('edit-carnet-id');
+            const actionType = editId ? "modifier_carnet" : "ajouter_carnet";
+            const finalId = editId || Date.now().toString();
+
+            const data = { 
+                action: actionType, 
+                id: finalId,
+                type: getVal('carnet_type'),
+                societe: getVal('carnet_societe'),
+                prenom: getVal('carnet_prenom'),
+                mail: getVal('carnet_mail'),
+                tel: getVal('carnet_tel'),
+                adresse: getVal('carnet_adresse'),
+                cp: getVal('carnet_cp'),
+                ville: getVal('carnet_ville'),
+                digicode: getVal('carnet_digicode')
+            };
+
+            if(!data.societe && !data.prenom) { alert("Il faut au moins une Société ou un Prénom."); return; }
+
+            document.getElementById('loader').style.display = 'flex';
+            try { 
+                await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) }); 
+                alert(editId ? "Contact modifié avec succès !" : "Contact ajouté au carnet d'adresses !"); 
+                cancelCarnetEdit();
+                login('carnet', true); 
+            } catch (e) { alert("Erreur réseau."); }
+            document.getElementById('loader').style.display = 'none';
+        }
+
+        function renderParametres() {
+            const list = document.getElementById('parametres-list');
+            list.innerHTML = '';
+            
+            listeLivreursBase.slice().sort().forEach(nom => {
+                const currentPin = livreursPasswords[nom] || "1234";
+                const item = document.createElement('div');
+                item.className = "flex justify-between items-center bg-slate-50 p-4 rounded-2xl border border-slate-100 shadow-sm";
+                item.innerHTML = `
+                    <span class="font-black text-slate-800 uppercase text-sm">${nom}</span>
+                    <input type="text" id="pin-admin-${nom}" value="${currentPin}" maxlength="4" class="w-24 text-center font-black tracking-widest bg-white border-2 border-slate-200 p-2 rounded-xl text-slate-800">
+                `;
+                list.appendChild(item);
+            });
+            document.getElementById('loader').style.display = 'none';
+        }
+
+        async function savePasswords() {
+            const updates = [];
+            listeLivreursBase.forEach(nom => {
+                const input = document.getElementById(`pin-admin-${nom}`);
+                if (input && input.value.trim() !== '') {
+                    updates.push({ nom: nom, pin: input.value.trim() });
+                    livreursPasswords[nom] = input.value.trim(); 
+                }
+            });
+
+            localStorage.setItem('regain_passwords', JSON.stringify(livreursPasswords));
+
+            document.getElementById('loader').style.display = 'flex';
+            try {
+                await fetch(SCRIPT_URL, { 
+                    method: 'POST', mode: 'no-cors', 
+                    body: JSON.stringify({ action: "update_pins_bulk", data: updates }) 
+                });
+                alert("Mots de passe sauvegardés avec succès dans Google Sheets ! Tous les coursiers sont mis à jour.");
+            } catch (e) {
+                alert("Erreur de sauvegarde réseau.");
+            }
+            document.getElementById('loader').style.display = 'none';
+        }
+
+        function editCourse(id) {
+            const c = db.find(x => String(x.id) === String(id));
+            if(!c) return;
+
+            document.getElementById('day').value = c.day ? new Date(c.day).toISOString().split('T')[0] : '';
+            document.getElementById('hour').value = c.hour ? formatTimeFR(c.hour) : '';
+            
+            document.getElementById('env_societe').value = c.env_societe || '';
+            document.getElementById('env_prenom').value = c.env_prenom || '';
+            document.getElementById('env_mail').value = c.env_mail || '';
+            document.getElementById('env_tel').value = c.env_tel || '';
+            document.getElementById('env_adresse').value = c.env_adresse || '';
+            document.getElementById('env_cp').value = c.env_cp || '';
+            document.getElementById('env_ville').value = c.env_ville || '';
+
+            document.getElementById('cli_societe').value = c.cli_societe || '';
+            document.getElementById('cli_prenom').value = c.cli_prenom || '';
+            document.getElementById('cli_mail').value = c.cli_mail || '';
+            document.getElementById('cli_tel').value = c.cli_tel || '';
+            document.getElementById('cli_adresse').value = c.cli_adresse || '';
+            document.getElementById('cli_cp').value = c.cli_cp || '';
+            document.getElementById('cli_ville').value = c.cli_ville || '';
+            document.getElementById('cli_digicode').value = c.cli_digicode || '';
+
+            document.getElementById('details').value = c.details || '';
+            document.getElementById('notes').value = c.notes || '';
+
+            livreursSelectionnes = String(c.coursier || '').split(/[/,]| et /i).map(n => n.trim()).filter(n => n);
+            renderTags();
+
+            document.getElementById('edit-course-id').value = c.id;
+            document.getElementById('admin-title').innerText = "Modifier la Course";
+            document.getElementById('admin-title').classList.add('text-amber-500');
+            
+            document.getElementById('btn-admin-send').classList.add('hidden');
+            document.getElementById('btn-admin-edit').classList.remove('hidden');
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+            login('admin', true);
+        }
+
+        function cancelEditMode() {
+            document.querySelectorAll('#view-admin input[type="text"], #view-admin input[type="date"], #view-admin input[type="time"], #view-admin input[type="email"], #view-admin input[type="tel"], textarea').forEach(i => i.value = ""); 
+            livreursSelectionnes = []; 
+            renderTags();
+            
+            document.getElementById('edit-course-id').value = '';
+            document.getElementById('admin-title').innerText = "Nouvelle Course";
+            document.getElementById('admin-title').classList.remove('text-amber-500');
+            
+            document.getElementById('btn-admin-send').classList.remove('hidden');
+            document.getElementById('btn-admin-edit').classList.add('hidden');
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        }
+
+        async function saveModification() {
+            const getVal = (id) => document.getElementById(id).value;
+            const editId = document.getElementById('edit-course-id').value;
+            
+            const data = { 
+                action: "modifier_course_complete", 
+                id: editId, 
+                day: getVal('day'), hour: getVal('hour'), 
+                env_prenom: getVal('env_prenom'), env_societe: getVal('env_societe'), env_mail: getVal('env_mail'), env_tel: getVal('env_tel'), env_adresse: getVal('env_adresse'), env_cp: getVal('env_cp'), env_ville: getVal('env_ville'), 
+                cli_prenom: getVal('cli_prenom'), cli_societe: getVal('cli_societe'), cli_mail: getVal('cli_mail'), cli_tel: getVal('cli_tel'), cli_adresse: getVal('cli_adresse'), cli_cp: getVal('cli_cp'), cli_ville: getVal('cli_ville'), cli_digicode: getVal('cli_digicode'), 
+                details: getVal('details'), coursier: getVal('coursier'), notes: getVal('notes') 
+            };
+            
+            if(!data.cli_societe || !data.details) { alert("Champs Société Client et Détails requis."); return; }
+            
+            document.getElementById('loader').style.display = 'flex';
+            try { 
+                await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) }); 
+                alert("Modifications enregistrées !"); 
+                cancelEditMode();
+                setTimeout(refreshData, 1500); 
+            } catch (e) { alert("Erreur réseau."); }
+            document.getElementById('loader').style.display = 'none';
+        }
+
+        function calculateDeparture(arrivalTimeVal, durationMinutes) {
+            if(!arrivalTimeVal || !durationMinutes) return null;
+            
+            let d = parseTime(arrivalTimeVal);
+            if (isNaN(d.getTime())) return null;
+
+            d.setMinutes(d.getMinutes() - parseInt(durationMinutes, 10));
+            return `${d.getHours().toString().padStart(2, '0')}h${d.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById('admin-list'); 
+            if(!list) return;
+            list.innerHTML = '<h3 class="text-xs font-black uppercase text-slate-400 mb-4 ml-4">Courses programmées (Impression)</h3>';
+            db.filter(c => isCourseActive(c.status)).forEach(c => {
+                const item = document.createElement('div');
+                item.className = "bg-white p-4 rounded-2xl flex justify-between items-center shadow-sm border border-slate-100 mx-2";
+                item.innerHTML = `
+                    <div class="text-xs">
+                        <p class="font-black text-slate-800">${c.cli_prenom || ''} ${c.cli_societe}</p>
+                        <p class="text-slate-400 font-bold">${formatDateFR(c.day)} à ${formatTimeFR(c.hour)}</p>
+                    </div>
+                    <button onclick="printOrder('${c.id}')" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase">Imprimer Bon</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function renderPlanning() {
+            const list = document.getElementById('planning-list');
+            if(!list) return;
+            list.innerHTML = '';
+
+            const pending = db.filter(c => isCourseActive(c.status));
+            
+            if(pending.length === 0) { 
+                list.innerHTML = `<div class="text-center p-10"><p class="text-slate-500 font-bold uppercase tracking-widest text-xs">Aucune course prévue au planning</p></div>`; 
+                return; 
+            }
+
+            pending.sort((a, b) => {
+                let da = new Date(a.day || 0).getTime();
+                let db_time = new Date(b.day || 0).getTime();
+                if (da === db_time) {
+                    return (a.hour || '').localeCompare(b.hour || '');
+                }
+                return da - db_time;
+            });
+
+            const grouped = {};
+            pending.forEach(c => {
+                let dayKey = "Date non définie";
+                if(c.day) {
+                    let d = new Date(c.day);
+                    if(!isNaN(d)) {
+                        dayKey = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+                    } else {
+                        dayKey = c.day;
+                    }
+                }
+                if(!grouped[dayKey]) grouped[dayKey] = [];
+                grouped[dayKey].push(c);
+            });
+
+            for(const [day, courses] of Object.entries(grouped)) {
+                const dayBlock = document.createElement('div');
+                dayBlock.className = "mb-8 animate-fade-in";
+                
+                const title = document.createElement('h3');
+                title.className = "text-xs font-black text-emerald-600 uppercase tracking-[0.2em] mb-4 border-b border-emerald-100 pb-2 flex items-center gap-2";
+                title.innerHTML = `<span class="text-lg">📅</span> ${day}`;
+                dayBlock.appendChild(title);
+
+                const cards = document.createElement('div');
+                cards.className = "space-y-3";
+
+                courses.forEach(c => {
+                    let depTimeStr = "";
+                    if (c.temps_estime !== undefined && c.temps_estime !== "" && c.hour) {
+                        let mins = parseInt(c.temps_estime, 10);
+                        if (!isNaN(mins) && mins > 0) {
+                            let depTime = calculateDeparture(c.hour, mins);
+                            if (depTime) depTimeStr = `<span class="bg-indigo-100 text-indigo-700 text-[9px] px-2 py-0.5 rounded font-black ml-2" title="Trajet: ${mins} min">Départ : ${depTime}</span>`;
+                        }
+                    }
+
+                    const card = document.createElement('div');
+                    card.className = "bg-slate-50 border border-slate-100 p-4 rounded-[20px] flex items-start justify-between shadow-sm hover:shadow-md transition-shadow";
+                    card.innerHTML = `
+                        <div class="flex-1 min-w-0 pr-4">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded-md font-black">${formatTimeFR(c.hour) || '--:--'}</span>
+                                ${depTimeStr}
+                            </div>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate">${c.coursier || 'Livreur non assigné'}</span>
+                            </div>
+                            <p class="font-black text-slate-800 text-sm uppercase truncate mt-1">${c.cli_societe || 'Client'}</p>
+                            <p class="text-xs font-bold text-slate-400 truncate mt-0.5">📍 ${c.cli_ville || 'Ville inconnue'}</p>
+                        </div>
+                        <div class="text-right flex-shrink-0 flex flex-col items-end justify-between h-full">
+                            <span class="text-[9px] font-black bg-blue-100 text-blue-600 px-3 py-1.5 rounded-lg uppercase inline-block max-w-[90px] truncate mb-2" title="${c.details || 'Colis'}">${c.details || 'Colis'}</span>
+                            <div class="flex flex-col gap-2">
+                                <button onclick="editCourse('${c.id}')" class="bg-amber-50 text-amber-500 hover:bg-amber-100 border border-amber-100 px-3 py-1 rounded-lg font-black uppercase text-[8px] tracking-widest active:scale-95 transition">Modifier</button>
+                                <button onclick="annulerCourse('${c.id}')" class="bg-rose-50 text-rose-500 hover:bg-rose-100 border border-rose-100 px-3 py-1 rounded-lg font-black uppercase text-[8px] tracking-widest active:scale-95 transition">Annuler</button>
+                            </div>
+                        </div>
+                    `;
+                    cards.appendChild(card);
+                });
+
+                dayBlock.appendChild(cards);
+                list.appendChild(dayBlock);
+            }
+        }
+
+        function renderLivreur() {
+            const list = document.getElementById('livreur-list'); 
+            if(!list) return;
+            list.innerHTML = '';
+            
+            const savedProfile = localStorage.getItem('regain_livreur');
+            if (savedProfile) {
+                const nameLabel = document.getElementById('current-livreur-name');
+                if(nameLabel) nameLabel.textContent = savedProfile;
+            }
+            
+            const filterSelect = document.getElementById('filter-livreur-select');
+            const selectedLivreur = savedProfile || (filterSelect ? filterSelect.value : 'ALL');
+
+            let pending = db.filter(c => isCourseActive(c.status));
+            
+            if (selectedLivreur !== 'ALL') {
+                pending = pending.filter(c => {
+                    const coursiers = String(c.coursier || '').toLowerCase();
+                    return coursiers.includes(selectedLivreur.toLowerCase());
+                });
+            }
+
+            if(pending.length === 0) { list.innerHTML = `<div class="text-center p-10"><p class="text-slate-500 font-bold uppercase tracking-widest text-xs">Aucune course pour toi.</p></div>`; return; }
+
+            pending.forEach(c => {
+                const senderName = c.env_societe || 'Expéditeur Non Renseigné';
+                const senderContact = c.env_prenom || '';
+                const receiverName = c.cli_societe || 'Destinataire Non Renseigné';
+                const receiverContact = c.cli_prenom || '';
+                
+                const receiverAddr = c.cli_adresse || '';
+                const receiverCity = `${c.cli_cp || ''} ${c.cli_ville || ''}`.trim();
+                const receiverTel = formatTel(c.cli_tel);
+                const senderTel = formatTel(c.env_tel);
+                
+                const keys = Object.keys(c);
+                const noteKey = keys.find(k => k.toLowerCase().includes('note'));
+                const internalNotes = noteKey ? c[noteKey] : "";
+
+                const statusString = String(c.status || "").toLowerCase();
+                const isEnCours = statusString === 'en_cours' || statusString.includes('prise en charge');
+
+                let departureHtml = '';
+                if (c.temps_estime !== undefined && c.temps_estime !== "" && c.hour && !isEnCours) {
+                    let mins = parseInt(c.temps_estime, 10);
+                    if (!isNaN(mins) && mins > 0) {
+                        let depTime = calculateDeparture(c.hour, mins);
+                        if (depTime) {
+                            departureHtml = `
+                            <div class="mt-2">
+                                <span class="text-[9px] font-black uppercase tracking-widest text-indigo-700 bg-indigo-100 px-2 py-1 rounded-md inline-flex items-center shadow-sm border border-indigo-200">
+                                    🏃 DÉPART CONSEILLÉ : ${depTime} (~${mins}min)
+                                </span>
+                            </div>`;
+                        }
+                    }
+                }
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-[28px] shadow-[0_12px_36px_-10px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden animate-slide-up relative";
+                card.innerHTML = `
+                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="w-2.5 h-2.5 ${isEnCours ? 'bg-emerald-500 animate-pulse' : 'bg-blue-500'} rounded-full"></span>
+                                <span class="text-[9px] font-black uppercase tracking-widest ${isEnCours ? 'text-emerald-600' : 'text-blue-600'}">${isEnCours ? 'Prise en charge' : 'En attente'}</span>
+                            </div>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-slate-700 bg-slate-200 px-2 py-1 rounded-md inline-block">LIVREUR : ${c.coursier || 'Non assigné'}</span>
+                            ${departureHtml}
+                        </div>
+                        <div class="text-right flex items-baseline gap-2">
+                            <p class="text-xs font-black text-slate-500 uppercase tracking-widest">${formatDateFR(c.day)}</p>
+                            <p class="text-xl font-black text-slate-900 tracking-tighter">${formatTimeFR(c.hour)}</p>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="bg-blue-50 border border-blue-100 rounded-[20px] p-5">
+                            <p class="text-[9px] font-black text-blue-500 uppercase tracking-widest mb-3">1. Ramassage / ESAT</p>
+                            <h3 class="text-lg font-black text-blue-900 tracking-tight leading-none mb-1 uppercase">${senderName}</h3>
+                            ${senderContact ? `<p class="text-xs font-bold text-blue-700 mb-3">${senderContact}</p>` : ''}
+                            <div class="text-blue-800"><p class="font-bold text-sm">${c.env_adresse || ''}</p><p class="font-black uppercase text-xs opacity-75">${c.env_cp || ''} ${c.env_ville || ''}</p></div>
+                        </div>
+
+                        <div class="bg-emerald-50 border border-emerald-100 rounded-[20px] p-5">
+                            <p class="text-[9px] font-black text-emerald-600 uppercase tracking-widest mb-3">2. Livraison / Client</p>
+                            <h3 class="text-lg font-black text-emerald-900 tracking-tight leading-none mb-1 uppercase">${receiverName}</h3>
+                            ${receiverContact ? `<p class="text-xs font-bold text-emerald-700 mb-3">${receiverContact}</p>` : ''}
+                            <div class="text-emerald-800 mb-4"><p class="font-bold text-sm">${receiverAddr}</p><p class="font-black uppercase text-xs opacity-75">${receiverCity}</p></div>
+                            <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-emerald-200/50">
+                                <div><p class="text-[8px] font-black text-emerald-600 uppercase mb-1">Colis</p><p class="font-bold text-sm text-emerald-900 truncate">${c.details}</p></div>
+                                <div><p class="text-[8px] font-black text-emerald-600 uppercase mb-1">Digicode</p><p class="font-black text-sm text-emerald-900 truncate">${c.cli_digicode || '-'}</p></div>
+                            </div>
+                        </div>
+
+                        ${internalNotes ? `<div class="bg-amber-50 border-2 border-amber-200 p-5 rounded-[20px]"><p class="text-[9px] font-black text-amber-600 uppercase mb-2">3. Notes Internes</p><p class="text-xs font-bold text-amber-900">${internalNotes}</p></div>` : ''}
+
+                        <div class="flex justify-between items-center px-1 pt-2 pb-1">
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(receiverAddr + ' ' + receiverCity)}&travelmode=transit" target="_blank" class="flex flex-col items-center gap-2 group">
+                                <div class="w-14 h-14 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-md group-active:scale-95 transition"><span class="text-2xl">🚇</span></div>
+                                <span class="text-[9px] font-black uppercase text-slate-500 tracking-widest">Transit</span>
+                            </a>
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(receiverAddr + ' ' + receiverCity)}&travelmode=driving" target="_blank" class="flex flex-col items-center gap-2 group">
+                                <div class="w-14 h-14 bg-white border-2 border-slate-100 text-slate-700 rounded-full flex items-center justify-center shadow-sm group-active:scale-95 transition"><span class="text-2xl">🚗</span></div>
+                                <span class="text-[9px] font-black uppercase text-slate-500 tracking-widest">Route</span>
+                            </a>
+                            <a href="tel:${receiverTel}" class="flex flex-col items-center gap-2 group">
+                                <div class="w-14 h-14 bg-emerald-50 border-2 border-emerald-100 text-emerald-600 rounded-full flex items-center justify-center shadow-sm group-active:scale-95 transition"><span class="text-2xl">📞</span></div>
+                                <span class="text-[9px] font-black uppercase text-emerald-600 tracking-widest">Client</span>
+                            </a>
+                            <a href="tel:${senderTel}" class="flex flex-col items-center gap-2 group">
+                                <div class="w-14 h-14 bg-slate-900 text-white rounded-full flex items-center justify-center shadow-md group-active:scale-95 transition"><span class="text-2xl">🏢</span></div>
+                                <span class="text-[9px] font-black uppercase text-slate-700 tracking-widest">ESAT</span>
+                            </a>
+                        </div>
+                        
+                        <div class="mt-4">
+                            ${!isEnCours ? `
+                                <button onclick="priseEnCharge('${c.id}')" class="w-full bg-blue-500 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-[0_8px_24px_-8px_rgba(59,130,246,0.6)] active:scale-95 transition mb-2">1. En route !</button>
+                            ` : `
+                                <button onclick="openValidation('${c.id}')" class="w-full btn-premium py-4 rounded-2xl font-black uppercase text-xs tracking-widest active:scale-95 transition mb-2">2. Confirmer la remise</button>
+                            `}
+                        </div>
+                        
+                        ${isEnCours ? `
+                        <div class="flex gap-2">
+                            <button onclick="openProblemModal('${c.id}')" class="w-full bg-rose-50 text-rose-500 border border-rose-100 py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest active:scale-95 transition">Signaler un problème</button>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        async function priseEnCharge(id) {
+            if(!confirm("Confirmer la prise en charge de cette livraison ? (Un email sera envoyé)")) return;
+            const ldr = document.getElementById('loader');
+            if(ldr) ldr.style.display = 'flex';
+            const mission = db.find(m => m.id.toString() === id.toString());
+            const payload = {
+                action: "modifier",
+                id: id.toString(),
+                status: "en_cours", 
+                signature: "",
+                photo: "",
+                deliveryOption: "",
+                env_mail: mission ? mission.env_mail : "",
+                cli_mail: mission ? mission.cli_mail : ""
+            };
+            try {
+                await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+                alert("Livraison prise en charge !");
+                setTimeout(refreshData, 1500);
+            } catch (e) { alert("Erreur réseau"); }
+            if(ldr) ldr.style.display = 'none';
+        }
+
+        function openProblemModal(id) { 
+            currentMissionId = id; 
+            const mod = document.getElementById('modal-problem');
+            if(mod) mod.classList.remove('hidden'); 
+            const det = document.getElementById('problem-details');
+            if(det) det.value = ''; 
+        }
+
+        function closeProblemModal() { 
+            const mod = document.getElementById('modal-problem');
+            if(mod) mod.classList.add('hidden'); 
+        }
+
+        async function submitProblem() {
+            const ldr = document.getElementById('loader');
+            if(ldr) ldr.style.display = 'flex';
+            const reason = document.getElementById('problem-reason').value;
+            const details = document.getElementById('problem-details').value;
+            
+            const statusMsg = "x Livraison non effectuée";
+            const deliveryOptionMsg = "Cause : " + reason + (details ? " - " + details : "");
+            
+            const mission = db.find(m => m.id.toString() === currentMissionId.toString());
+            const payload = { 
+                action: "modifier", 
+                id: currentMissionId.toString(), 
+                status: statusMsg, 
+                signature: "", 
+                photo: "", 
+                deliveryOption: deliveryOptionMsg, 
+                env_mail: mission ? mission.env_mail : "", 
+                cli_mail: mission ? mission.cli_mail : "" 
+            };
+            
+            try { 
+                await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }); 
+                alert("Incident signalé."); 
+                closeProblemModal(); 
+                setTimeout(refreshData, 1500); 
+            } catch (e) { alert("Erreur réseau"); }
+            if(ldr) ldr.style.display = 'none';
+        }
+
+        async function annulerCourse(id) {
+            if(!confirm("Confirmer l'annulation ?")) return;
+            const ldr = document.getElementById('loader');
+            if(ldr) ldr.style.display = 'flex';
+            try { await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: "annuler", id: id.toString() }) }); alert("Course annulée."); refreshData(); } catch (e) { alert("Erreur réseau"); }
+            if(ldr) ldr.style.display = 'none';
+        }
+
+        function openValidation(id) { 
+            currentMissionId = id; 
+            const mod = document.getElementById('modal-validation');
+            if(mod) mod.classList.remove('hidden'); 
+            clearSignature(); 
+            base64Photo = ""; 
+            const prev = document.getElementById('photo-preview');
+            if(prev) prev.classList.add('hidden'); 
+            setTimeout(resizeCanvas, 50); 
+        }
+        function closeModal() { 
+            const mod = document.getElementById('modal-validation');
+            if(mod) mod.classList.add('hidden'); 
+        }
+
+        async function submitFinalValidation() {
+            if(!base64Photo) { alert("Photo obligatoire."); return; }
+            const ldr = document.getElementById('loader');
+            if(ldr) ldr.style.display = 'flex';
+            const optionVal = document.getElementById('delivery-option') ? document.getElementById('delivery-option').value : '';
+            const mission = db.find(m => m.id.toString() === currentMissionId.toString());
+            const payload = { action: "modifier", id: currentMissionId.toString(), status: "livre", signature: canvas ? canvas.toDataURL() : '', photo: base64Photo, deliveryOption: optionVal, env_mail: mission ? mission.env_mail : "", cli_mail: mission ? mission.cli_mail : "" };
+            try { 
+                await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }); 
+                alert("Livraison validée."); 
+                closeModal(); 
+                setTimeout(refreshData, 1500); 
+            } catch (e) { alert("Erreur réseau"); }
+            if(ldr) ldr.style.display = 'none';
+        }
+
+        async function sendToSheets() {
+            const getVal = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+            const data = { action: "ajouter", id: Date.now().toString(), status: "attente", day: getVal('day'), hour: getVal('hour'), env_prenom: getVal('env_prenom'), env_societe: getVal('env_societe'), env_mail: getVal('env_mail'), env_tel: getVal('env_tel'), env_adresse: getVal('env_adresse'), env_cp: getVal('env_cp'), env_ville: getVal('env_ville'), cli_prenom: getVal('cli_prenom'), cli_societe: getVal('cli_societe'), cli_mail: getVal('cli_mail'), cli_tel: getVal('cli_tel'), cli_adresse: getVal('cli_adresse'), cli_cp: getVal('cli_cp'), cli_ville: getVal('cli_ville'), cli_digicode: getVal('cli_digicode'), details: getVal('details'), coursier: getVal('coursier'), notes: getVal('notes') };
+            if(!data.cli_societe || !data.details) { alert("Champs Société Client et Détails requis."); return; }
+            
+            const ldr = document.getElementById('loader');
+            if(ldr) ldr.style.display = 'flex';
+            try { 
+                await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) }); 
+                alert("Course programmée."); 
+                document.querySelectorAll('#view-admin input[type="text"], #view-admin input[type="date"], #view-admin input[type="time"], #view-admin input[type="email"], #view-admin input[type="tel"], textarea').forEach(i => i.value = ""); 
+                livreursSelectionnes = []; 
+                renderTags();
+                setTimeout(refreshData, 1500); 
+            } catch (e) { alert("Erreur réseau."); }
+            if(ldr) ldr.style.display = 'none';
+        }
+
+        function renderCompta() {
+            const list = document.getElementById('compta-list'); 
+            if(!list) return;
+            list.innerHTML = '';
+            
+            const filteredData = db.filter(c => !isCourseActive(c.status) && String(c.status || "").trim() !== '').reverse();
+            
+            if (filteredData.length === 0) { list.innerHTML = `<p class="text-center text-slate-400 p-10 font-bold uppercase text-xs">Aucune livraison enregistrée</p>`; return; }
+
+            filteredData.forEach(c => {
+                const isProblem = String(c.status || "").toLowerCase().includes('non effectuée');
+                const statusColor = isProblem ? 'text-rose-500' : 'text-emerald-500';
+                
+                let tempsCourse = "";
+                if (c.heure_prise_en_charge && c.heure_livraison) {
+                    let start = parseTime(c.heure_prise_en_charge);
+                    let end = parseTime(c.heure_livraison);
+                    if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+                        let diffMs = end - start;
+                        if (diffMs < 0) diffMs += 24 * 60 * 60 * 1000; 
+                        if (diffMs > 0) {
+                            let diffHrs = Math.floor(diffMs / 3600000);
+                            let diffMins = Math.floor((diffMs % 3600000) / 60000);
+                            tempsCourse = ` | ⏱️ Temps : ${diffHrs}h${diffMins < 10 ? '0' : ''}${diffMins}`;
+                        }
+                    }
+                }
+
+                let listeLivreurs = String(c.coursier || '?').split(/[/,]| et /i).map(n => n.trim()).filter(n => n);
+                if(listeLivreurs.length === 0) listeLivreurs = ['Livreur inconnu'];
+
+                listeLivreurs.forEach(nomLivreur => {
+                    const item = document.createElement('div');
+                    item.className = "archive-card bg-white p-6 rounded-[28px] border border-slate-100 shadow-sm animate-fade-in cursor-pointer";
+                    item.onclick = function() { this.classList.toggle('open'); };
+                    item.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <div class="flex-1">
+                                <p class="font-black text-slate-800 text-lg uppercase tracking-tighter">${c.cli_societe || 'Sans nom'}</p>
+                                <p class="text-[10px] ${statusColor} font-bold uppercase tracking-widest mt-1">${c.status || "LIVRÉ"} le ${formatDateFR(c.day)} - Par ${nomLivreur}${tempsCourse}</p>
+                            </div>
+                            <button onclick="event.stopPropagation(); printOrder('${c.id}')" class="bg-slate-100 text-slate-600 px-3 py-2 rounded-xl text-[9px] font-black mr-2 uppercase">Bon</button>
+                            <span class="text-[9px] font-black bg-slate-100 text-slate-600 px-4 py-2 rounded-full uppercase">Preuve ▼</span>
+                        </div>
+                        <div class="details-archive mt-6 pt-6 border-t border-slate-100 space-y-6">
+                            <div class="flex gap-2"><span class="bg-blue-50 text-blue-600 text-[10px] px-3 py-1.5 rounded-lg font-bold uppercase">Objet : ${c.details || '-'}</span></div>
+                            
+                            ${isProblem ? `
+                                <div class="bg-rose-50 border border-rose-100 text-rose-700 p-4 rounded-[20px] text-xs font-bold uppercase tracking-wider">
+                                    Détails : <br><span class="font-medium normal-case text-sm mt-2 block">${c.deliveryoption || "Aucun détail renseigné."}</span>
+                                </div>
+                            ` : `
+                                <img src="${c.photo}" class="img-proof shadow-md" onerror="this.style.display='none'">
+                                <div class="bg-slate-50 rounded-[20px] p-4 flex justify-center border border-slate-100"><img src="${c.signature}" class="h-24 object-contain" onerror="this.style.display='none'"></div>
+                            `}
+                        </div>`;
+                    list.appendChild(item);
+                });
+            });
+        }
+
+        function exportToExcel() {
+            const h = db.filter(c => !isCourseActive(c.status) && String(c.status || "").trim() !== '');
+            let csv = "\ufeff" + "ID;Date;Livreur;Destinataire;Objet;Ville;Type_Remise_ou_Statut;Temps_Course\n";
+            
+            const clean = (str) => {
+                if(!str) return "";
+                return String(str).replace(/;/g, ",").replace(/\n/g, " ").replace(/\r/g, "");
+            };
+
+            h.forEach(c => { 
+                let tempsCourse = "";
+                if (c.heure_prise_en_charge && c.heure_livraison) {
+                    let start = parseTime(c.heure_prise_en_charge);
+                    let end = parseTime(c.heure_livraison);
+                    if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+                        let diffMs = end - start;
+                        if (diffMs < 0) diffMs += 24 * 60 * 60 * 1000;
+                        if (diffMs > 0) {
+                            let diffHrs = Math.floor(diffMs / 3600000);
+                            let diffMins = Math.floor((diffMs % 3600000) / 60000);
+                            tempsCourse = `${diffHrs}h${diffMins < 10 ? '0' : ''}${diffMins}`;
+                        }
+                    }
+                }
+
+                let listeLivreurs = String(c.coursier || '').split(/[/,]| et /i).map(n => n.trim()).filter(n => n);
+                if(listeLivreurs.length === 0) listeLivreurs = [''];
+
+                listeLivreurs.forEach(nomLivreur => {
+                    let row = [
+                        c.id, 
+                        formatDateFR(c.day), 
+                        nomLivreur, 
+                        c.cli_societe, 
+                        c.details, 
+                        c.cli_ville, 
+                        c.deliveryoption || c.status || '', 
+                        tempsCourse
+                    ];
+                    
+                    csv += row.map(clean).join(";") + "\n"; 
+                });
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Rapport_Regain_Course.csv");
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function openStatsModal() { document.getElementById('modal-stats').classList.remove('hidden'); }
+        function closeStatsModal() { document.getElementById('modal-stats').classList.add('hidden'); }
+
+        function showMonthlyStats() {
+            const statsContent = document.getElementById('stats-content');
+            if(!statsContent) return;
+            statsContent.innerHTML = '<div class="text-center p-4"><div class="spinner border-t-blue-500 mx-auto mb-2"></div><p class="text-xs font-bold text-slate-400 uppercase">Calcul en cours...</p></div>';
+            openStatsModal();
+
+            setTimeout(() => {
+                const now = new Date();
+                const currentMonth = now.getMonth();
+                const currentYear = now.getFullYear();
+                
+                const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+                const lbl = document.getElementById('stats-month-label');
+                if(lbl) lbl.innerText = `Bilan de ${monthNames[currentMonth]} ${currentYear}`;
+
+                let totals = {}; 
+                let counts = {}; 
+
+                const finishedCourses = db.filter(c => {
+                    if (isCourseActive(c.status) || String(c.status || "").trim() === '') return false;
+                    
+                    let dateCourse = new Date(c.day);
+                    if (isNaN(dateCourse.getTime())) return false; 
+
+                    return dateCourse.getMonth() === currentMonth && dateCourse.getFullYear() === currentYear;
+                });
+
+                finishedCourses.forEach(c => {
+                    let listeLivreursPourCompte = String(c.coursier || '?').split(/[/,]| et /i).map(n => n.trim()).filter(n => n);
+                    if(listeLivreursPourCompte.length === 0) listeLivreursPourCompte = ['Livreur inconnu'];
+                    
+                    listeLivreursPourCompte.forEach(nom => {
+                        if (!counts[nom]) counts[nom] = 0;
+                        counts[nom]++;
+                    });
+
+                    if (c.heure_prise_en_charge && c.heure_livraison) {
+                        let start = parseTime(c.heure_prise_en_charge);
+                        let end = parseTime(c.heure_livraison);
+                        
+                        if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+                            let diffMs = end - start;
+                            if (diffMs < 0) diffMs += 24 * 60 * 60 * 1000; 
+                            
+                            if (diffMs > 0) {
+                                listeLivreursPourCompte.forEach(nom => {
+                                    if (!totals[nom]) totals[nom] = 0;
+                                    totals[nom] += diffMs;
+                                });
+                            }
+                        }
+                    }
+                });
+
+                statsContent.innerHTML = '';
+                
+                let nomsLivreursSet = new Set([...Object.keys(totals), ...Object.keys(counts)]);
+                const nomsLivreurs = Array.from(nomsLivreursSet).sort();
+                
+                if (nomsLivreurs.length === 0) {
+                    statsContent.innerHTML = `<p class="text-center text-slate-500 font-bold text-sm">Aucune activité calculée ce mois-ci.</p>`;
+                    return;
+                }
+
+                nomsLivreurs.forEach(nom => {
+                    let diffMs = totals[nom] || 0;
+                    let nbCourses = counts[nom] || 0; 
+                    
+                    let diffHrs = Math.floor(diffMs / 3600000);
+                    let diffMins = Math.floor((diffMs % 3600000) / 60000);
+                    let tempsFormat = `${diffHrs}h${diffMins < 10 ? '0' : ''}${diffMins}`;
+
+                    const row = document.createElement('div');
+                    row.className = "flex justify-between items-center bg-slate-50 p-4 rounded-2xl border border-slate-100 animate-slide-up";
+                    row.innerHTML = `
+                        <div class="flex flex-col">
+                            <span class="font-black text-slate-800 uppercase">${nom}</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">${nbCourses} course(s)</span>
+                        </div>
+                        <span class="font-bold text-blue-600 bg-blue-100 px-3 py-1 rounded-xl text-sm">⏱️ ${tempsFormat}</span>
+                    `;
+                    statsContent.appendChild(row);
+                });
+
+            }, 300); 
+        }
+
+        // --- FONCTIONS DE CHAT GLOBAL AVEC NOTIFICATIONS VISUELLES ET POSITIONNEMENT ---
+        function startBackgroundChatPolling() {
+            if (backgroundChatInterval) clearInterval(backgroundChatInterval);
+            fetchChat(true); 
+            backgroundChatInterval = setInterval(() => fetchChat(true), 10000); 
+        }
+
+        function toggleChat() {
+            if (isChatOpen) {
+                closeChat();
+            } else {
+                openChat();
+            }
+        }
+
+        function openChat() {
+            isChatOpen = true;
+            const modalChat = document.getElementById('modal-chat');
+            if(modalChat) {
+                modalChat.classList.remove('hidden');
+                modalChat.classList.add('flex');
+            }
+            
+            const fab = document.getElementById('chat-fab');
+            if(fab) {
+                fab.classList.remove('bg-rose-500', 'animate-pulse');
+                fab.classList.add('bg-blue-600');
+            }
+            
+            const badge = document.getElementById('chat-badge');
+            if(badge) badge.classList.add('hidden'); 
+            
+            fetchChat(false); 
+            if (backgroundChatInterval) clearInterval(backgroundChatInterval);
+            chatInterval = setInterval(() => fetchChat(false), 3000); 
+        }
+
+        function closeChat() {
+            isChatOpen = false;
+            const modalChat = document.getElementById('modal-chat');
+            if(modalChat) {
+                modalChat.classList.add('hidden');
+                modalChat.classList.remove('flex');
+            }
+            
+            if (chatInterval) clearInterval(chatInterval);
+            startBackgroundChatPolling(); 
+        }
+
+        async function fetchChat(isBackground = false) {
+            try {
+                const response = await fetch(SCRIPT_URL + "?action=get_messages&t=" + Date.now());
+                const messages = await response.json();
+                
+                if (messages.length > lastMessageCount) {
+                    if (isBackground && !isChatOpen && lastMessageCount > 0) {
+                        const fab = document.getElementById('chat-fab');
+                        if(fab) {
+                            fab.classList.remove('bg-blue-600');
+                            fab.classList.add('bg-rose-500', 'animate-pulse');
+                        }
+                    }
+                    lastMessageCount = messages.length;
+                    
+                    if (isChatOpen) {
+                        renderChat(messages);
+                    }
+                }
+            } catch(e) {}
+        }
+
+        function renderChat(messages) {
+            const container = document.getElementById('chat-messages');
+            if(!container) return;
+            container.innerHTML = '';
+            
+            messages.forEach(msg => {
+                const isMe = msg.role === activeRole.toUpperCase(); 
+                const div = document.createElement('div');
+                div.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
+                
+                let timeString = '';
+                if(msg.timestamp) {
+                    const d = new Date(msg.timestamp);
+                    if(!isNaN(d.getTime())) timeString = d.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+                }
+                
+                div.innerHTML = `
+                    <span class="text-[9px] font-bold text-slate-400 mb-0.5 ml-1 uppercase tracking-wider">${msg.role || 'Inconnu'} • ${timeString}</span>
+                    <div class="px-3 py-2 max-w-[90%] text-sm font-medium shadow-sm ${isMe ? 'bg-emerald-500 text-white rounded-2xl rounded-br-sm' : 'bg-white border border-slate-100 text-slate-800 rounded-2xl rounded-bl-sm'}">
+                        ${msg.message}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            if(!input) return;
+            const text = input.value.trim();
+            if(!text) return;
+            
+            input.value = '';
+            
+            const container = document.getElementById('chat-messages');
+            if(container) {
+                const div = document.createElement('div');
+                div.className = `flex flex-col items-end opacity-50`;
+                div.innerHTML = `
+                    <span class="text-[9px] font-bold text-slate-400 mb-0.5 ml-1 uppercase tracking-wider">${activeRole.toUpperCase()} • Envoi...</span>
+                    <div class="px-3 py-2 max-w-[90%] text-sm font-medium shadow-sm bg-emerald-500 text-white rounded-2xl rounded-br-sm">
+                        ${text}
+                    </div>
+                `;
+                container.appendChild(div);
+                container.scrollTop = container.scrollHeight;
+            }
+
+            const payload = {
+                action: "ajouter_message",
+                role: activeRole.toUpperCase(),
+                message: text
+            };
+
+            try {
+                await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+                setTimeout(() => fetchChat(false), 500);
+            } catch(e) {}
+        }
+
+        function setupAutocomplete(inputId, suggestId, cpId, villeId) {
+            const input = document.getElementById(inputId);
+            const suggestDiv = document.getElementById(suggestId);
+            const cpInput = document.getElementById(cpId);
+            const villeInput = document.getElementById(villeId);
+
+            let timeout = null;
+
+            if(!input || !suggestDiv) return;
+
+            input.addEventListener('input', function() {
+                clearTimeout(timeout);
+                const query = this.value;
+                
+                if (query.length < 3) {
+                    suggestDiv.classList.add('hidden');
+                    return;
+                }
+
+                timeout = setTimeout(async () => {
+                    try {
+                        const res = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&limit=5`);
+                        const data = await res.json();
+                        
+                        suggestDiv.innerHTML = '';
+                        if (data.features && data.features.length > 0) {
+                            data.features.forEach(feature => {
+                                const props = feature.properties;
+                                const item = document.createElement('div');
+                                item.className = 'p-4 border-b border-slate-50 cursor-pointer hover:bg-emerald-50 text-xs transition';
+                                item.innerHTML = `<span class="font-bold text-slate-800">${props.name}</span><br><span class="text-[10px] text-slate-500 font-medium uppercase tracking-wider">${props.postcode} ${props.city}</span>`;
+                                
+                                item.onclick = () => {
+                                    input.value = props.name;
+                                    if(cpInput) cpInput.value = props.postcode;
+                                    if(villeInput) villeInput.value = props.city;
+                                    suggestDiv.classList.add('hidden');
+                                };
+                                suggestDiv.appendChild(item);
+                            });
+                            suggestDiv.classList.remove('hidden');
+                        } else {
+                            suggestDiv.classList.add('hidden');
+                        }
+                    } catch (e) {
+                        console.error("Erreur API Adresse", e);
+                    }
+                }, 300);
+            });
+
+            document.addEventListener('click', (e) => {
+                if(e.target !== input && e.target !== suggestDiv) {
+                    suggestDiv.classList.add('hidden');
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            setupAutocomplete('env_adresse', 'env_suggestions', 'env_cp', 'env_ville');
+            setupAutocomplete('cli_adresse', 'cli_suggestions', 'cli_cp', 'cli_ville');
+            setupAutocomplete('carnet_adresse', 'carnet_adresse_suggestions', 'carnet_cp', 'carnet_ville');
+            setupLivreurAutocomplete();
+            setupLivreurLoginAutocomplete(); 
+            
+            refreshData().then(() => {
+                
+                setupHistoryAutocompletes(); 
+            });
+        });
+    </script>
+</body>
+</html>
